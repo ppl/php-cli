@@ -1,0 +1,54 @@
+---
+import { SITE } from '../site.config';
+import Icon from './Icon.astro';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a href="/" class="footer-logo"><img src="/img/logo.png" alt="Młyn Gąsiorowo" width="450" height="123" loading="lazy" /></a>
+      <p>Autentyczna, dawna zagroda młynarska pod Pułtuskiem – wycieczki szkolne, zielone szkoły, wesela, przyjęcia rodzinne, imprezy firmowe i kuchnia staropolska.</p>
+      <div class="socials">
+        <a href={SITE.facebook} rel="noopener" target="_blank" aria-label="Facebook"><Icon name="facebook" /></a>
+        <a href={SITE.instagram} rel="noopener" target="_blank" aria-label="Instagram"><Icon name="instagram" /></a>
+      </div>
+    </div>
+    <div>
+      <h2>Oferta</h2>
+      <ul>
+        <li><a href="/dla-szkol/">Dla szkół</a></li>
+        <li><a href="/dla-przedszkoli/">Dla przedszkoli</a></li>
+        <li><a href="/dla-rodzin/">Dla rodzin</a></li>
+        <li><a href="/wesela/">Wesela</a></li>
+        <li><a href="/dla-firm/">Dla firm</a></li>
+        <li><a href="/catering/">Catering</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Ośrodek</h2>
+      <ul>
+        <li><a href="/gospoda/">Gospoda „Gąsiorówka”</a></li>
+        <li><a href="/pensjonat/">Pensjonat</a></li>
+        <li><a href="/galeria/">Galeria</a></li>
+        <li><a href="/informacje-o-nas/">Nasza historia</a></li>
+        <li><a href="/nagrody/">Nagrody</a></li>
+        <li><a href="/aktualnosci/">Aktualności</a></li>
+        <li><a href="/blog/">Blog</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Kontakt</h2>
+      <ul>
+        <li><a href={SITE.phoneHref}>{SITE.phone}</a></li>
+        <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        <li>{SITE.street}<br />{SITE.postalCode} {SITE.city}</li>
+        <li>{SITE.hours}</li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© {year} {SITE.legalName}. Wszystkie prawa zastrzeżone.</span>
+    <span><a href="/program-rozwoju-obszarow-wiejskich/">PROW</a> · <a href="/realizacja-projektu/">Realizacja projektu</a></span>
+  </div>
+</footer>
+<a href={SITE.phoneHref} class="btn mobile-call"><Icon name="phone" size={18} /> Zadzwoń</a>

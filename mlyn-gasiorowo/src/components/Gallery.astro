@@ -1,0 +1,14 @@
+---
+import Img from './Img.astro';
+interface Props { items: { src: string; alt?: string }[]; }
+const { items } = Astro.props;
+---
+{items.length > 0 && (
+  <div class="gallery" data-gallery>
+    {items.map((g) => (
+      <button type="button" data-full={g.src} data-alt={g.alt} aria-label={g.alt ? `Powiększ: ${g.alt}` : 'Powiększ zdjęcie'}>
+        <Img src={g.src} alt={g.alt ?? ''} sizes="(min-width: 900px) 300px, 50vw" max={640} />
+      </button>
+    ))}
+  </div>
+)}

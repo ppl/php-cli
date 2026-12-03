@@ -1,0 +1,97 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Gallery from '../components/Gallery.astro';
+import ContactCta from '../components/ContactCta.astro';
+import PostCard from '../components/PostCard.astro';
+import Img from '../components/Img.astro';
+import { getPosts, fmtDate } from '../lib/content';
+import { inlineMd } from '../lib/inline';
+import { CATEGORY_NAMES, SITE } from '../site.config';
+import tagNames from '../data/tags.json';
+
+// Strony ze specjalnym szablonem mają własne pliki w src/pages
+const SPECIAL = new Set(['index', 'blog', 'aktualnosci', 'kontakt']);
+
+export async function getStaticPaths() {
+  const pages = (await getCollection('pages')).filter((p) => !['index', 'blog', 'aktualnosci', 'kontakt'].includes(p.id));
+  const posts = await getCollection('posts', (p) => !p.data.draft);
+  return [
+    ...pages.map((entry) => ({ params: { slug: entry.id }, props: { kind: 'page' as const, entry } })),
+    ...posts.map((entry) => ({ params: { slug: entry.id }, props: { kind: 'post' as const, entry } })),
+  ];
+}
+
+const { kind, entry } = Astro.props as any;
+const { Content } = await render(entry);
+const d = entry.data;
+const url = new URL(`/${entry.id}/`, SITE.url).href;
+
+let related: any[] = [];
+let mainCat = 'blog';
+if (kind === 'post') {
+  mainCat = d.categories.includes('aktualnosci') ? 'aktualnosci' : d.categories.includes('blog') ? 'blog' : d.categories[0] ?? 'blog';
+  related = (await getPosts(mainCat)).filter((p) => p.id !== entry.id).slice(0, 3);
+}
+const listPage = mainCat === 'aktualnosci' ? { label: 'Aktualności', href: '/aktualnosci/' } : { label: 'Blog', href: '/blog/' };
+const articleLd = kind === 'post' ? [{
+  '@context': 'https://schema.org', '@type': 'BlogPosting', headline: d.title, datePublished: d.date.toISOString(),
+  dateModified: (d.modified ?? d.date).toISOString(), mainEntityOfPage: url, image: d.image ? new URL(d.image, SITE.url).href : undefined,
+  author: { '@type': 'Organization', name: SITE.name }, publisher: { '@id': `${SITE.url}/#organization` },
+}] : [];
+const crumbsLd = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Start', item: `${SITE.url}/` },
+    ...(kind === 'post' ? [{ '@type': 'ListItem', position: 2, name: listPage.label, item: new URL(listPage.href, SITE.url).href }] : []),
+    { '@type': 'ListItem', position: kind === 'post' ? 3 : 2, name: d.title, item: url },
+  ],
+};
+const isOffer = ['dla-szkol', 'dla-przedszkoli', 'dla-rodzin', 'wesela', 'dla-firm', 'catering', 'gospoda', 'pensjonat'].includes(entry.id);
+---
+<Base title={d.seoTitle ?? d.title} description={d.description} image={kind === 'post' ? d.image : d.hero}
+  noindex={d.noindex} type={kind === 'post' ? 'article' : 'website'} published={d.date} modified={d.modified}
+  jsonLd={[...articleLd, crumbsLd]}>
+  {kind === 'page' ? (
+    <>
+      <PageHead title={d.title} lead={d.lead ? inlineMd(d.lead) : undefined} image={d.hero} imageAlt={d.heroAlt}
+        crumbs={entry.id === 'podziekowanie' ? [] : [{ label: d.title }]}>
+        {isOffer && <div class="btn-row" style="margin-top:1.5rem"><a class="btn" href="/kontakt/#formularz">Zapytaj o termin</a><a class="btn btn--light" href={SITE.phoneHref}>{SITE.phone}</a></div>}
+      </PageHead>
+      <section class="section">
+        <div class="narrow prose"><Content /></div>
+      </section>
+      {d.gallery.length > 0 && (
+        <section class="section section--sand">
+          <div class="wrap"><h2>Galeria</h2><Gallery items={d.gallery} /></div>
+        </section>
+      )}
+      {entry.id !== 'podziekowanie' && <ContactCta />}
+    </>
+  ) : (
+    <>
+      <PageHead title={d.title} crumbs={[listPage, { label: d.title }]}>
+        <div class="post-meta">
+          <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>
+          {d.categories.filter((c: string) => c !== 'uncategorized').map((c: string) => <a href={`/category/${c}/`}>{CATEGORY_NAMES[c] ?? c}</a>)}
+        </div>
+      </PageHead>
+      <article class="section" style="padding-top:0">
+        {d.image && <div class="narrow post-cover" style="margin-top:2.5rem"><Img src={d.image} alt={d.imageAlt || d.title} eager sizes="(min-width: 800px) 780px, 100vw" /></div>}
+        <div class="narrow prose" style="margin-top:2.5rem">
+          <Content />
+          {d.tags.length > 0 && (
+            <div class="tags">{d.tags.map((t: string) => <a class="chip" href={`/tag/${t}/`}>#{(tagNames as Record<string, string>)[t] ?? t}</a>)}</div>
+          )}
+        </div>
+      </article>
+      <ContactCta />
+      {related.length > 0 && (
+        <section class="section section--sand">
+          <div class="wrap"><h2>Zobacz także</h2><div class="grid grid-3">{related.map((p) => <PostCard post={p} />)}</div></div>
+        </section>
+      )}
+    </>
+  )}
+</Base>

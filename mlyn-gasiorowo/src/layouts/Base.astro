@@ -1,0 +1,75 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { SITE } from '../site.config';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+  type?: 'website' | 'article';
+  published?: Date;
+  modified?: Date;
+  jsonLd?: Record<string, unknown>[];
+}
+const { title, description, image = '/wp-content/uploads/2023/07/20180530_122409.jpg', noindex = false, type = 'website', published, modified, jsonLd = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const ogImage = new URL(image, SITE.url).href;
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': ['LocalBusiness', 'Restaurant', 'LodgingBusiness'],
+  '@id': `${SITE.url}/#organization`,
+  name: SITE.legalName,
+  alternateName: SITE.name,
+  url: `${SITE.url}/`,
+  logo: `${SITE.url}/img/logo.png`,
+  image: `${SITE.url}/wp-content/uploads/2023/07/20180530_122409.jpg`,
+  telephone: SITE.phone,
+  email: SITE.email,
+  servesCuisine: ['Kuchnia staropolska', 'Kuchnia regionalna', 'Kuchnia polska'],
+  address: { '@type': 'PostalAddress', streetAddress: SITE.street, postalCode: SITE.postalCode, addressLocality: SITE.city, addressRegion: SITE.region, addressCountry: 'PL' },
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '13:00', closes: '18:00' }],
+  sameAs: [SITE.facebook, SITE.instagram],
+};
+const ld = [business, ...jsonLd];
+---
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  {description && <meta name="description" content={description} />}
+  <link rel="canonical" href={canonical} />
+  <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+  <meta property="og:locale" content="pl_PL" />
+  <meta property="og:type" content={type} />
+  <meta property="og:title" content={title} />
+  {description && <meta property="og:description" content={description} />}
+  <meta property="og:url" content={canonical} />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:image" content={ogImage} />
+  {published && <meta property="article:published_time" content={published.toISOString()} />}
+  {modified && <meta property="article:modified_time" content={modified.toISOString()} />}
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Młyn Gąsiorowo – wpisy" href="/rss.xml" />
+  <meta name="theme-color" content="#1f4d3a" />
+  <script type="application/ld+json" set:html={JSON.stringify(ld.length === 1 ? ld[0] : ld)} />
+</head>
+<body>
+  <a class="skip" href="#main">Przejdź do treści</a>
+  <Header />
+  <main id="main">
+    <slot />
+  </main>
+  <Footer />
+  <Lightbox />
+</body>
+</html>

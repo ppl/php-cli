@@ -1,0 +1,113 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import PostCard from '../components/PostCard.astro';
+import ContactCta from '../components/ContactCta.astro';
+import Icon from '../components/Icon.astro';
+import { getPosts } from '../lib/content';
+import { SITE } from '../site.config';
+
+const page = (await getEntry('pages', 'index'))!;
+const d = page.data;
+const news = (await getPosts('aktualnosci')).slice(0, 4);
+const blog = (await getPosts('blog')).slice(0, 3);
+---
+<Base title={d.seoTitle ?? d.title} description={d.description} image={d.hero}>
+  <section class="hero">
+    <div class="hero__img"><Img src={d.hero!} alt={d.heroAlt ?? ''} eager /></div>
+    <div class="wrap hero__body">
+      <span class="eyebrow">Gąsiorowo · koło Pułtuska i Nasielska</span>
+      <h1>{d.title}</h1>
+      <p>Wycieczki szkolne i zielone szkoły, wesela, przyjęcia rodzinne, imprezy firmowe oraz nagradzana kuchnia staropolska – w dawnej zagrodzie młynarskiej, godzinę drogi od Warszawy.</p>
+      <div class="btn-row">
+        <a class="btn" href="/dla-szkol/">Wycieczki szkolne <Icon name="arrow" size={18} /></a>
+        <a class="btn btn--light" href={SITE.phoneHref}><Icon name="phone" size={18} /> {SITE.phone}</a>
+      </div>
+      <ul class="hero-facts">
+        <li>Programy dla szkół i przedszkoli</li>
+        <li>Nocleg dla 38 osób</li>
+        <li>Obiady w niedziele 13–18</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <span class="eyebrow">Oferta</span>
+      <h2>Dla kogo jest Młyn Gąsiorowo?</h2>
+      <div class="grid grid-3" style="margin-top:2rem">
+        {d.tiles?.map((t) => (
+          <a class="tile" href={t.href}>
+            <Img src={t.image} alt="" sizes="(min-width: 900px) 380px, 100vw" max={640} />
+            <div class="tile__body"><h3>{t.title}</h3>{t.text && <p>{t.text}</p>}<span class="arrow">Zobacz ofertę →</span></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sand">
+    <div class="wrap">
+      <div style="display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin-bottom:2rem">
+        <div><span class="eyebrow">Bądź na bieżąco!</span><h2 style="margin:0">Sprawdź aktualności</h2></div>
+        <a class="btn btn--ghost" href="/aktualnosci/">Wszystkie aktualności</a>
+      </div>
+      <div class="grid grid-4">{news.map((p) => <PostCard post={p} />)}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="photo-stack">
+        <Img src="/wp-content/uploads/2023/07/20180530_122409.jpg" alt="plac zabaw dla dzieci Gąsiorowo" sizes="(min-width: 900px) 560px, 100vw" />
+        <Img src="/wp-content/uploads/2023/06/DSC_1166-1.jpg" alt="wielkanoc robienie koszyczków" sizes="280px" max={640} />
+      </div>
+      <div>
+        <span class="eyebrow">O ośrodku</span>
+        <h2>Dawna zagroda młynarska z duszą</h2>
+        <p class="lead">{d.lead}</p>
+        <div class="btn-row"><a class="btn btn--ghost" href="/informacje-o-nas/">Poznaj naszą historię</a><a class="btn" href="/kontakt/">Skontaktuj się z nami</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--green">
+    <div class="wrap grid grid-4">
+      {d.features?.map((f) => <div class="stat"><strong>{f.title}</strong><span>{f.text}</span></div>)}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">Na miejscu</span>
+        <h2>Co znajduje się na terenie ośrodka</h2>
+        <ul class="checklist">{d.facilities?.map((f) => <li>{f}</li>)}</ul>
+      </div>
+      <div>
+        <div class="card" style="transform:none">
+          <div class="card__img"><Img src="/wp-content/uploads/2023/07/20200420_143721.jpg" alt="pieczona golonka z kuflem piwa" sizes="(min-width: 900px) 560px, 100vw" /></div>
+          <div class="card__body">
+            <span class="eyebrow" style="margin:0">Gospoda „Gąsiorówka”</span>
+            <h3>Rodzinne obiady w niedziele, 13:00–18:00</h3>
+            <p>Tradycyjna kuchnia polska, potrawy i produkty regionalne, autentyczny wystrój. Restauracja nagrodzona „Perłą 2012” i „Perłą 2014”.</p>
+            <div class="btn-row" style="margin-top:.75rem"><a class="btn" href="/gospoda/">Zobacz Gospodę</a><a class="btn btn--ghost" href="/catering/">Catering</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sand">
+    <div class="wrap">
+      <div style="display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin-bottom:2rem">
+        <div><span class="eyebrow">Blog</span><h2 style="margin:0">Inspiracje i porady</h2></div>
+        <a class="btn btn--ghost" href="/blog/">Wszystkie wpisy</a>
+      </div>
+      <div class="grid grid-3">{blog.map((p) => <PostCard post={p} />)}</div>
+    </div>
+  </section>
+
+  <ContactCta />
+</Base>

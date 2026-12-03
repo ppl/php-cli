@@ -1,0 +1,70 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+import { inlineMd } from '../lib/inline';
+import { SITE } from '../site.config';
+const page = (await getEntry('pages', 'kontakt'))!;
+const d = page.data;
+const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(SITE.mapQuery)}&t=m&z=12&output=embed&iwloc=near`;
+---
+<Base title={d.seoTitle ?? d.title} description={d.description} image={d.hero}>
+  <PageHead title={d.title} lead={d.lead ? inlineMd(d.lead) : undefined} image={d.hero} imageAlt="stary telefon z tarczą" crumbs={[{ label: 'Kontakt' }]} />
+  <section class="section">
+    <div class="wrap split" style="align-items:start">
+      <div>
+        <h2>Młyn Gąsiorowo</h2>
+        <ul class="checklist" style="margin-bottom:2rem">
+          <li><span><strong>Telefon:</strong> <a href={SITE.phoneHref}>{SITE.phone}</a></span></li>
+          <li><span><strong>E-mail:</strong> <a href={`mailto:${SITE.email}`}>{SITE.email}</a></span></li>
+          <li><span><strong>Adres:</strong> {SITE.street}, {SITE.postalCode} {SITE.city}</span></li>
+          <li><span>Prosimy o kontakt w godzinach 9:00 – 18:00.</span></li>
+        </ul>
+        <div class="map" id="mapa">
+          <div>
+            <p>Mapa Google ładuje się dopiero po kliknięciu (bez ciasteczek do tego momentu).</p>
+            <button class="btn" type="button" data-map={mapSrc}><Icon name="pin" size={18} /> Pokaż mapę dojazdu</button>
+            <p style="margin-top:1rem"><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SITE.mapQuery)}`} rel="noopener" target="_blank">Otwórz w Google Maps</a></p>
+          </div>
+        </div>
+      </div>
+      <div id="formularz">
+        <h2>Napisz do nas! Wypełnij formularz</h2>
+        <form class="form" method="post" action={SITE.formAction} name="kontakt" data-netlify="true" netlify-honeypot="website">
+          <input type="hidden" name="form-name" value="kontakt" />
+          <label class="hp" aria-hidden="true">Nie wypełniaj <input name="website" tabindex="-1" autocomplete="off" /></label>
+          <div class="row">
+            <label>Imię i nazwisko <input name="name" required autocomplete="name" /></label>
+            <label>Adres e-mail <input type="email" name="email" required autocomplete="email" /></label>
+          </div>
+          <div class="row">
+            <label>Telefon <small>(opcjonalnie)</small><input type="tel" name="phone" autocomplete="tel" /></label>
+            <label>Temat
+              <select name="subject">
+                <option>Wycieczka szkolna / przedszkolna</option>
+                <option>Wesele</option>
+                <option>Przyjęcie rodzinne</option>
+                <option>Impreza firmowa / szkolenie</option>
+                <option>Catering</option>
+                <option>Nocleg</option>
+                <option>Inne</option>
+              </select>
+            </label>
+          </div>
+          <label>Treść wiadomości <textarea name="message" rows="7" required></textarea></label>
+          <label style="display:flex;gap:.6rem;font-weight:400;align-items:flex-start"><input type="checkbox" name="consent" required style="width:auto;margin-top:.3rem" /> <span>Wyrażam zgodę na przetwarzanie moich danych w celu udzielenia odpowiedzi na zapytanie.</span></label>
+          <div><button class="btn" type="submit">Wyślij wiadomość</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  document.querySelector<HTMLButtonElement>('[data-map]')?.addEventListener('click', (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    const box = document.getElementById('mapa')!;
+    box.innerHTML = `<iframe src="${b.dataset.map}" title="Mapa dojazdu do Młyna Gąsiorowo" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    box.style.padding = '0';
+  });
+</script>

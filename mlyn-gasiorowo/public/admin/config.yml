@@ -1,0 +1,101 @@
+# Decap CMS – headless CMS oparty o Git. Edycja treści zapisuje commity w repozytorium,
+# a hosting (Netlify / Cloudflare Pages) automatycznie przebudowuje stronę.
+#
+# Wariant A (Netlify): Netlify Identity + Git Gateway – nic więcej nie trzeba ustawiać.
+# Wariant B (dowolny hosting): backend GitHub – odkomentuj i wpisz repozytorium,
+#   logowanie przez OAuth (np. Cloudflare Worker "decap-proxy" albo Netlify jako dostawca OAuth).
+backend:
+  name: git-gateway
+  branch: main
+# backend:
+#   name: github
+#   repo: WLASCICIEL/mlyn-gasiorowo
+#   branch: main
+#   base_url: https://oauth.example.com
+
+locale: pl
+site_url: https://mlyn-gasiorowo.pl
+display_url: https://mlyn-gasiorowo.pl
+logo_url: /img/logo.png
+publish_mode: editorial_workflow
+
+# Nowe zdjęcia trafiają do /uploads/. Stare adresy /wp-content/uploads/ zostają bez zmian.
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: posts
+    label: Wpisy (aktualności i blog)
+    label_singular: Wpis
+    folder: src/content/posts
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} – {{date | date('YYYY-MM-DD')}}"
+    sortable_fields: [date, title]
+    view_filters:
+      - { label: Aktualności, field: categories, pattern: aktualnosci }
+      - { label: Blog, field: categories, pattern: blog }
+    fields:
+      - { label: Tytuł, name: title, widget: string }
+      - { label: Data publikacji, name: date, widget: datetime, format: "YYYY-MM-DDTHH:mm:ss" }
+      - label: Kategorie
+        name: categories
+        widget: select
+        multiple: true
+        default: [blog]
+        options:
+          - { label: Aktualności, value: aktualnosci }
+          - { label: Blog, value: blog }
+          - { label: Wyróżnione, value: wyroznione }
+      - { label: Zdjęcie główne, name: image, widget: image, required: false }
+      - { label: Opis zdjęcia (alt), name: imageAlt, widget: string, required: false }
+      - { label: Zajawka (na listach wpisów), name: excerpt, widget: text, required: false }
+      - { label: "SEO: tytuł strony (title)", name: seoTitle, widget: string, required: false, hint: "Domyślnie: tytuł wpisu" }
+      - { label: "SEO: opis (meta description)", name: description, widget: text, required: false, hint: "Ok. 150 znaków" }
+      - { label: Tagi, name: tags, widget: list, required: false }
+      - { label: Szkic (nie publikuj), name: draft, widget: boolean, required: false, default: false }
+      - { label: Treść, name: body, widget: markdown }
+
+  - name: pages
+    label: Strony
+    label_singular: Strona
+    folder: src/content/pages
+    create: false
+    delete: false
+    slug: "{{slug}}"
+    summary: "{{title}}  (/{{filename}}/)"
+    fields:
+      - { label: Nagłówek H1, name: title, widget: string }
+      - { label: "SEO: tytuł strony (title)", name: seoTitle, widget: string, required: false }
+      - { label: "SEO: opis (meta description)", name: description, widget: text, required: false }
+      - { label: Wprowadzenie, name: lead, widget: text, required: false }
+      - { label: Zdjęcie w nagłówku, name: hero, widget: image, required: false }
+      - { label: Opis zdjęcia (alt), name: heroAlt, widget: string, required: false }
+      - label: Galeria
+        name: gallery
+        widget: list
+        required: false
+        fields:
+          - { label: Zdjęcie, name: src, widget: image }
+          - { label: Opis (alt), name: alt, widget: string, required: false }
+      - label: "Strona główna: wyposażenie ośrodka"
+        name: facilities
+        widget: list
+        required: false
+      - label: "Strona główna: kafelki oferty"
+        name: tiles
+        widget: list
+        required: false
+        fields:
+          - { label: Tytuł, name: title, widget: string }
+          - { label: Link, name: href, widget: string }
+          - { label: Zdjęcie, name: image, widget: image }
+          - { label: Opis, name: text, widget: string, required: false }
+      - label: "Strona główna: liczby"
+        name: features
+        widget: list
+        required: false
+        fields:
+          - { label: Wartość, name: title, widget: string }
+          - { label: Opis, name: text, widget: string }
+      - { label: Treść, name: body, widget: markdown, required: false }

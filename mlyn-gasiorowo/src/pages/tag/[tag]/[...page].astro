@@ -1,0 +1,29 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import PostCard from '../../../components/PostCard.astro';
+import Pagination from '../../../components/Pagination.astro';
+import { getPosts } from '../../../lib/content';
+import { wpPaginate } from '../../../lib/paginate';
+import tagNames from '../../../data/tags.json';
+
+export const getStaticPaths = (async () => {
+  const all = await getPosts();
+  const tags = [...new Set(all.flatMap((p) => p.data.tags))];
+  return tags.flatMap((tag) => wpPaginate(all.filter((p) => p.data.tags.includes(tag)), { tag }));
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props as any;
+const { tag } = Astro.params;
+const name = (tagNames as Record<string, string>)[tag!] ?? tag;
+---
+<Base title={`Archiwa ${name} | Młyn Gąsiorowo`} description={`Wpisy oznaczone tagiem ${name} – Młyn Gąsiorowo.`} noindex>
+  <PageHead title={`#${name}`} crumbs={[{ label: 'Blog', href: '/blog/' }, { label: `#${name}` }]} />
+  <section class="section">
+    <div class="wrap">
+      <div class="grid grid-3">{page.data.map((p) => <PostCard post={p} />)}</div>
+      <Pagination page={page} base={`/tag/${tag}/`} />
+    </div>
+  </section>
+</Base>

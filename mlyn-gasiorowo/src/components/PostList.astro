@@ -1,0 +1,19 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from './PageHead.astro';
+import PostCard from './PostCard.astro';
+import { getPosts } from '../lib/content';
+import { inlineMd } from '../lib/inline';
+interface Props { id: 'blog' | 'aktualnosci'; }
+const { id } = Astro.props;
+const page = (await getEntry('pages', id))!;
+const d = page.data;
+const posts = await getPosts(id);
+---
+<Base title={d.seoTitle ?? d.title} description={d.description}>
+  <PageHead title={d.title} lead={d.lead ? inlineMd(d.lead) : undefined} crumbs={[{ label: d.title }]} />
+  <section class="section">
+    <div class="wrap grid grid-3">{posts.map((p) => <PostCard post={p} />)}</div>
+  </section>
+</Base>

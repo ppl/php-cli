@@ -1,0 +1,13 @@
+---
+interface Props { page: { currentPage: number; lastPage: number; }; base: string; }
+const { page, base } = Astro.props;
+const url = (n: number) => (n === 1 ? base : `${base}page/${n}/`);
+---
+{page.lastPage > 1 && (
+  <nav class="pagination" aria-label="Stronicowanie">
+    {page.currentPage > 1 && <a href={url(page.currentPage - 1)} rel="prev">‹ Nowsze</a>}
+    {Array.from({ length: page.lastPage }, (_, i) => i + 1).map((n) =>
+      n === page.currentPage ? <span aria-current="page">{n}</span> : <a href={url(n)}>{n}</a>)}
+    {page.currentPage < page.lastPage && <a href={url(page.currentPage + 1)} rel="next">Starsze ›</a>}
+  </nav>
+)}

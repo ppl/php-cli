@@ -1,0 +1,18 @@
+---
+import Img from './Img.astro';
+import { fmtDate } from '../lib/content';
+interface Props { post: any; }
+const { post } = Astro.props;
+const d = post.data;
+---
+<a class="card" href={`/${post.id}/`}>
+  <div class="card__img">
+    {d.image ? <Img src={d.image} alt={d.imageAlt || d.title} sizes="(min-width: 900px) 380px, 100vw" max={640} /> : <img src="/img/placeholder.svg" alt="" loading="lazy" />}
+  </div>
+  <div class="card__body">
+    <div class="card__meta"><time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time></div>
+    <h3>{d.title}</h3>
+    {d.excerpt && <p>{d.excerpt.length > 150 ? d.excerpt.slice(0, 150).replace(/\s+\S*$/, '') + '…' : d.excerpt}</p>}
+    <span class="more">Czytaj dalej →</span>
+  </div>
+</a>

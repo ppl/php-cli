@@ -1,0 +1,30 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import PostCard from '../../../components/PostCard.astro';
+import Pagination from '../../../components/Pagination.astro';
+import { getPosts } from '../../../lib/content';
+import { wpPaginate } from '../../../lib/paginate';
+import { CATEGORY_NAMES } from '../../../site.config';
+
+export const getStaticPaths = (async () => {
+  const all = await getPosts();
+  const cats = [...new Set(all.flatMap((p) => p.data.categories))];
+  return cats.flatMap((cat) => wpPaginate(all.filter((p) => p.data.categories.includes(cat)), { cat }));
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props as any;
+const { cat } = Astro.params;
+const name = CATEGORY_NAMES[cat!] ?? cat;
+const suffix = page.currentPage > 1 ? ` – strona ${page.currentPage}` : '';
+---
+<Base title={`Archiwa ${name}${suffix} | Młyn Gąsiorowo`} description={`Wpisy w kategorii ${name} – Młyn Gąsiorowo.`} noindex={cat === 'uncategorized'}>
+  <PageHead title={`${name}${suffix}`} crumbs={[{ label: name }]} />
+  <section class="section">
+    <div class="wrap">
+      <div class="grid grid-3">{page.data.map((p) => <PostCard post={p} />)}</div>
+      <Pagination page={page} base={`/category/${cat}/`} />
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,45 @@
+# Przekierowania 301 dla Netlify / Cloudflare Pages (odpowiedniki w public/.htaccess dla Apache)
+# Strony nieistniejące na starej stronie, do których linkowały wpisy
+/jednodniowe-wycieczki-szkolne-styczen-czerwiec-2024/  /dla-szkol/  301
+/jednodniowe-wycieczki-szkolne-styczen-czerwiec-2025/  /dla-szkol/  301
+/jednodniowe-wycieczki-przedszkolne-marzec-czerwiec-2026/  /dla-przedszkoli/  301
+# Archiwa tagów bez wpisów
+/tag/gastronomiczny-oscar/  /nagrody/  301
+/tag/nagroda/  /nagrody/  301
+/tag/perla/  /nagrody/  301
+/tag/polagra/  /nagrody/  301
+/tag/smaki-regionow/  /gospoda/  301
+/tag/imprezy-firmowe/  /dla-firm/  301
+/tag/oferta-specjalna/  /aktualnosci/  301
+# WordPress – kanały, mapy witryny, techniczne
+/feed/  /rss.xml  301
+/comments/feed/  /rss.xml  301
+/wp-sitemap.xml  /sitemap_index.xml  301
+/author/*  /blog/  301
+/wp-admin/*  /admin/  301
+/wp-login.php  /admin/  301
+/strona-glowna/  /  301
+# Stare adresy obrazków z mod_pagespeed (zaindeksowane w Grafice Google)
+/wp-content/uploads/2023/06/x10720904_10204849532506573_1308122413_n.jpg.pagespeed.ic_.iiFzMc3r0l-1.webp  /wp-content/uploads/2023/06/10720904_10204849532506573_1308122413_n.jpg  301
+/wp-content/uploads/2023/06/x10723408_10204850071600050_288925869_n.jpg.pagespeed.ic_.8Ic8hyE9Jk-300x199.webp  /wp-content/uploads/2023/06/10723408_10204850071600050_288925869_n.jpg  301
+/wp-content/uploads/2023/06/x10723408_10204850071600050_288925869_n.jpg.pagespeed.ic_.8Ic8hyE9Jk-768x510.webp  /wp-content/uploads/2023/06/10723408_10204850071600050_288925869_n.jpg  301
+/wp-content/uploads/2023/06/x10723408_10204850071600050_288925869_n.jpg.pagespeed.ic_.8Ic8hyE9Jk.webp  /wp-content/uploads/2023/06/10723408_10204850071600050_288925869_n.jpg  301
+/wp-content/uploads/2023/06/x10723639_10204849811713553_91788289_n.jpg.pagespeed.ic_.uOMMjXSnF3.webp  /wp-content/uploads/2023/06/10723639_10204849811713553_91788289_n.jpg  301
+/wp-content/uploads/2023/06/xDSC_0252-1024x679.jpg.pagespeed.ic_.uhgXin5qkm-1.webp  /wp-content/uploads/2023/06/DSC_0252-1024x679.jpg  301
+/wp-content/uploads/2023/06/xDSC_0252-1024x679.jpg.pagespeed.ic_.uhgXin5qkm-300x199.webp  /wp-content/uploads/2023/06/DSC_0252-1024x679.jpg  301
+/wp-content/uploads/2023/06/xDSC_0252-1024x679.jpg.pagespeed.ic_.uhgXin5qkm-768x509.webp  /wp-content/uploads/2023/06/DSC_0252-1024x679.jpg  301
+/wp-content/uploads/2023/06/xDSC_0252-1024x679.jpg.pagespeed.ic_.uhgXin5qkm.webp  /wp-content/uploads/2023/06/DSC_0252-1024x679.jpg  301
+/wp-content/uploads/2023/06/xdreamstime_m_10246711-1024x679.jpg.pagespeed.ic_.YpXuiMMMjp.webp  /wp-content/uploads/2023/06/dreamstime_m_10246711-1024x679.jpg  301
+/wp-content/uploads/2023/07/x20141014_122405.jpg.pagespeed.ic_.PV8Y7LJGbZ-225x300.webp  /wp-content/uploads/2023/07/20141014_122405.jpg  301
+/wp-content/uploads/2023/07/x20141014_122405.jpg.pagespeed.ic_.PV8Y7LJGbZ.webp  /wp-content/uploads/2023/07/20141014_122405.jpg  301
+/wp-content/uploads/2023/07/x20141204_121930.jpg.pagespeed.ic_.2X6sAs7hhI-300x225.webp  /wp-content/uploads/2023/07/20141204_121930.jpg  301
+/wp-content/uploads/2023/07/x20141204_121930.jpg.pagespeed.ic_.2X6sAs7hhI-768x576.webp  /wp-content/uploads/2023/07/20141204_121930.jpg  301
+/wp-content/uploads/2023/07/x20141204_121930.jpg.pagespeed.ic_.2X6sAs7hhI.webp  /wp-content/uploads/2023/07/20141204_121930.jpg  301
+/wp-content/uploads/2023/07/x20170524_141016.jpg.pagespeed.ic_.JKSOs4zKP8-169x300.webp  /wp-content/uploads/2023/07/20170524_141016.jpg  301
+/wp-content/uploads/2023/07/x20170524_141016.jpg.pagespeed.ic_.JKSOs4zKP8.webp  /wp-content/uploads/2023/07/20170524_141016.jpg  301
+/wp-content/uploads/2023/07/xDSC1622_4981.jpg.pagespeed.ic_.i0rP6Rjy7a-300x199.webp  /wp-content/uploads/2023/07/DSC1622_4981.jpg  301
+/wp-content/uploads/2023/07/xDSC1622_4981.jpg.pagespeed.ic_.i0rP6Rjy7a-768x510.webp  /wp-content/uploads/2023/07/DSC1622_4981.jpg  301
+/wp-content/uploads/2023/07/xDSC1622_4981.jpg.pagespeed.ic_.i0rP6Rjy7a.webp  /wp-content/uploads/2023/07/DSC1622_4981.jpg  301
+/wp-content/uploads/2023/07/xIMAG1130.jpg.pagespeed.ic_.Up1LXAGpog-300x223.webp  /wp-content/uploads/2023/07/IMAG1130.jpg  301
+/wp-content/uploads/2023/07/xIMAG1130.jpg.pagespeed.ic_.Up1LXAGpog-768x570.webp  /wp-content/uploads/2023/07/IMAG1130.jpg  301
+/wp-content/uploads/2023/07/xIMAG1130.jpg.pagespeed.ic_.Up1LXAGpog.webp  /wp-content/uploads/2023/07/IMAG1130.jpg  301

@@ -1,0 +1,22 @@
+---
+import { SITE } from '../site.config';
+import Icon from './Icon.astro';
+interface Props { title?: string; text?: string; }
+const { title = 'Zaplanujmy razem Wasz pobyt', text = 'Zadzwoń lub napisz – przygotujemy ofertę dopasowaną do grupy, terminu i budżetu. Odpowiadamy w godzinach 9:00–18:00.' } = Astro.props;
+---
+<section class="section">
+  <div class="wrap">
+    <div class="cta-box">
+      <div>
+        <h2>{title}</h2>
+        <p>{text}</p>
+        <div class="btn-row" style="margin-top:1.5rem"><a href="/kontakt/#formularz" class="btn">Wyślij zapytanie</a></div>
+      </div>
+      <div class="contact-lines">
+        <a href={SITE.phoneHref}><Icon name="phone" /> {SITE.phone}</a>
+        <a href={`mailto:${SITE.email}`}><Icon name="mail" /> {SITE.email}</a>
+        <span style="display:flex;gap:.6rem;align-items:center"><Icon name="pin" /> {SITE.street}, {SITE.postalCode} {SITE.city}</span>
+      </div>
+    </div>
+  </div>
+</section>

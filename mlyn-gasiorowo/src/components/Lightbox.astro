@@ -1,0 +1,45 @@
+<dialog class="lightbox" aria-label="Podgląd zdjęcia">
+  <figure><img alt="" /><figcaption></figcaption></figure>
+  <button class="lb-close" aria-label="Zamknij">×</button>
+  <button class="lb-prev" aria-label="Poprzednie">‹</button>
+  <button class="lb-next" aria-label="Następne">›</button>
+</dialog>
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('.lightbox')!;
+  const img = dlg.querySelector('img')!;
+  const cap = dlg.querySelector('figcaption')!;
+  let list: { src: string; alt: string }[] = [];
+  let idx = 0;
+  const show = (i: number) => {
+    idx = (i + list.length) % list.length;
+    img.src = list[idx].src;
+    img.alt = list[idx].alt;
+    cap.textContent = list[idx].alt;
+  };
+  const collect = (root: Element) => {
+    if (root.matches('[data-gallery]')) {
+      return [...root.querySelectorAll<HTMLElement>('[data-full]')].map((b) => ({ src: b.dataset.full!, alt: b.dataset.alt || '' }));
+    }
+    return [...root.querySelectorAll<HTMLImageElement>('img')].filter((i) => !i.closest('a')).map((i) => ({ src: i.dataset.full || i.src, alt: i.alt }));
+  };
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const btn = t.closest<HTMLElement>('[data-gallery] [data-full]');
+    const pimg = !btn && t.tagName === 'IMG' && !t.closest('a') ? t.closest('.prose') : null;
+    const root = btn ? btn.closest('[data-gallery]') : pimg;
+    if (!root) return;
+    list = collect(root);
+    const src = btn ? btn.dataset.full : (t as HTMLImageElement).dataset.full || (t as HTMLImageElement).src;
+    show(Math.max(0, list.findIndex((x) => x.src === src)));
+    dlg.showModal();
+  });
+  dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+  dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(idx - 1));
+  dlg.querySelector('.lb-next')!.addEventListener('click', () => show(idx + 1));
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || (e.target as HTMLElement).tagName === 'FIGURE') dlg.close(); });
+  document.addEventListener('keydown', (e) => {
+    if (!dlg.open) return;
+    if (e.key === 'ArrowLeft') show(idx - 1);
+    if (e.key === 'ArrowRight') show(idx + 1);
+  });
+</script>

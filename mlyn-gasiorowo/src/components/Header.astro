@@ -1,0 +1,55 @@
+---
+import { NAV, SITE } from '../site.config';
+import Icon from './Icon.astro';
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href;
+---
+<header class="site-header">
+  <div class="topbar">
+    <div class="wrap">
+      <span class="hide-sm">{SITE.sundayDinners}</span>
+      <a href={SITE.phoneHref}><Icon name="phone" size={14} /> {SITE.phone}</a>
+      <a href={`mailto:${SITE.email}`} class="hide-sm">{SITE.email}</a>
+      <a href={SITE.facebook} rel="noopener" target="_blank" aria-label="Facebook"><Icon name="facebook" size={15} /></a>
+      <a href={SITE.instagram} rel="noopener" target="_blank" aria-label="Instagram"><Icon name="instagram" size={15} /></a>
+    </div>
+  </div>
+  <div class="wrap nav-bar">
+    <a href="/" class="logo" aria-label="Młyn Gąsiorowo – strona główna">
+      <img src="/img/logo.png" alt="Młyn Gąsiorowo" width="450" height="123" />
+    </a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="nav" aria-label="Menu"><Icon name="menu" size={28} /></button>
+    <nav class="nav" id="nav" aria-label="Menu główne">
+      <ul>
+        {NAV.map((item) => item.children ? (
+          <li>
+            <button class="sub-toggle" aria-expanded="false">{item.label} ▾</button>
+            <ul class="sub">
+              {item.children.map((c) => <li><a href={c.href} aria-current={isActive(c.href) ? 'page' : undefined}>{c.label}</a></li>)}
+            </ul>
+          </li>
+        ) : item.href === '/kontakt/' ? (
+          <li class="nav-cta"><a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ) : (
+          <li><a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+<script>
+  const t = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const nav = document.getElementById('nav');
+  t?.addEventListener('click', () => {
+    const open = nav!.classList.toggle('is-open');
+    t.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  });
+  document.querySelectorAll<HTMLButtonElement>('.sub-toggle').forEach((b) =>
+    b.addEventListener('click', () => {
+      const li = b.parentElement!;
+      const open = li.classList.toggle('open');
+      b.setAttribute('aria-expanded', String(open));
+    }),
+  );
+</script>
